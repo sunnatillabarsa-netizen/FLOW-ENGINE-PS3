@@ -1,0 +1,27 @@
+name: FLOW PS3 build (self-hosted)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ps3-build:
+    # Add a trusted self-hosted GitHub Actions runner with the `ps3dev` label.
+    # PS3DEV and PSL1GHT must be installed and configured on that runner.
+    runs-on: [self-hosted, ps3dev]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify PS3 toolchain
+        shell: bash
+        run: |
+          test -n "$PS3DEV"
+          test -n "$PSL1GHT"
+          command -v ppu-gcc
+          command -v make
+      - name: Build PS3 target when Makefile is added
+        shell: bash
+        run: |
+          if [ ! -f Makefile ]; then
+            echo "PS3 application Makefile is not implemented yet."
+            exit 1
+          fi
+          make
