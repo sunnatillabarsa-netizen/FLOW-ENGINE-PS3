@@ -1,0 +1,34 @@
+name: FLOW ENGINE build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    # Register a self-hosted runner with the "ps3dev" label and
+    # install/configure PSL1GHT on it before enabling this workflow.
+    runs-on: [self-hosted, ps3dev]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Check toolchain environment
+        shell: bash
+        run: |
+          test -n "$PS3DEV" || { echo "PS3DEV is not configured"; exit 1; }
+          test -n "$PSL1GHT" || { echo "PSL1GHT is not configured"; exit 1; }
+          test -d "$PS3DEV" || { echo "PS3DEV path does not exist"; exit 1; }
+          test -d "$PSL1GHT" || { echo "PSL1GHT path does not exist"; exit 1; }
+
+      - name: Build
+        shell: bash
+        run: |
+          if [ ! -f Makefile ]; then
+            echo "No project Makefile yet. Add one based on a verified PSL1GHT sample."
+            exit 1
+          fi
+          make
